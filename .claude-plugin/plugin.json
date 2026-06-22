@@ -1,0 +1,9 @@
+{
+  "name": "coach",
+  "description": "AI Engineering Coach for Claude Code — analyze your local AI coding sessions (Claude Code, Codex, OpenCode, Copilot). Local-only, read-only.",
+  "version": "0.1.0",
+  "author": {
+    "name": "DevEmpower"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { Analyzer } from '../core/analyzer';
+import { TOOL_DEFS, runTool, parseFilter, DEFAULT_WINDOW_DAYS } from '../mcp/tool-defs';
+
+const EXPECTED = [
+  'coach_summary', 'coach_activity', 'coach_credits', 'coach_codeProduction',
+  'coach_flow', 'coach_patterns', 'coach_insights', 'coach_wellbeing',
+  'coach_workflows', 'coach_harnessComparison', 'coach_sessions', 'coach_contextHealth',
+];
+
+describe('tool-defs', () => {
+  it('defines exactly the 12 coach tools with object schemas', () => {
+    expect(TOOL_DEFS.map(t => t.name)).toEqual(EXPECTED);
+    for (const t of TOOL_DEFS) {
+      expect(t.description.length).toBeGreaterThan(0);
+      expect((t.inputSchema as any).type).toBe('object');
+    }
+  });
+
+  it('runTool returns parseable JSON for every tool against an empty analyzer', () => {
+    const analyzer = new Analyzer([]);
+    for (const name of EXPECTED) {
+      const out = runTool(analyzer, name, {});
+      expect(() => JSON.parse(out)).not.toThrow();
+    }
+  });
+
+  it('runTool throws on unknown tool', () => {
+    const analyzer = new Analyzer([]);
+    expect(() => runTool(analyzer, 'coach_nope', {})).toThrow();
+  });
+
+  it('parseFilter injects a 90-day default fromDate when none given', () => {
+    const now = new Date('2026-06-22T00:00:00Z');
+    const f = parseFilter({}, now);
+    expect(f.fromDate).toBe('2026-03-24'); // 2026-06-22 minus 90 days
+    expect(DEFAULT_WINDOW_DAYS).toBe(90);
+  });
+
+  it('parseFilter preserves explicit dates and passes through workspace/harness', () => {
+    const f = parseFilter({ fromDate: '2026-01-01', toDate: '2026-02-01', harness: 'Claude' });
+    expect(f).toEqual({ fromDate: '2026-01-01', toDate: '2026-02-01', harness: 'Claude' });
+  });
+});

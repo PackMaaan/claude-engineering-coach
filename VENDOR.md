@@ -29,7 +29,16 @@ commit reproduces the tree byte-identically.
    BEFORE redaction, and a mid-token cut (`ghp_016C7e2f`) must still be masked.
    Regression corpus lives in `test/redact-secrets.test.ts` — run it after
    re-syncing to confirm the patch survived.
-3. **`core/detector-registry.ts`** — per-rule error containment. Upstream runs
+3. **`core/rule-trust.ts`** — `Thenable<void>` (a vscode-extension-host global
+   that does not exist in this headless port) replaced with `PromiseLike<void>`,
+   which is what vscode's alias resolves to. Fixes a standing tsc error.
+   (`patches/0003`)
+4. **`core/dsl/safe-regex.ts`** — `tokensOverlap` rewritten to not rely on
+   discriminant narrowing: this build uses `strict: false`, where the null
+   guard never removes `null` from the `FirstToken` union and narrowing on
+   `.set` silently bails (5 standing tsc errors). Explicit `Extract<>` casts,
+   behavior identical. (`patches/0004`)
+5. **`core/detector-registry.ts`** — per-rule error containment. Upstream runs
    `resolveInheritance` / `parsePipeline` / `executePipeline` unguarded, so one
    rule whose DSL throws (e.g. a parse error in its match expression) sinks
    every detector and turns ALL analysis tools into errors. Wrapped both the

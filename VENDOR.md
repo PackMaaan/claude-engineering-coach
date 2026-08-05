@@ -10,3 +10,35 @@
 
 To re-sync, re-run the copy steps in Task 2 of the implementation plan against a
 newer upstream commit, then re-apply the `core/formatters.ts` import patch and rebuild.
+
+## Local patches (must be re-applied after any re-sync)
+
+1. **`core/formatters.ts`** — import paths rewritten for the vendored layout.
+2. **`core/redact-secrets.ts`** — hardened beyond upstream. Upstream anchors its
+   two assignment patterns with `\b`, which cannot match between `_` and a
+   letter (`_` is a word character), so every `AWS_SECRET_ACCESS_KEY=…` /
+   `DATABASE_PASSWORD=…` assignment escaped redaction. Replaced with an explicit
+   `(?<![A-Za-z0-9])` lookbehind plus a credential-shaped-identifier pattern,
+   added ~12 provider token formats, SSN and Luhn-checked card numbers, and a
+   placeholder denylist. Provider-prefix minimum lengths are deliberately below
+   the real token lengths: formatters slice transcripts to 120/200-char previews
+   BEFORE redaction, and a mid-token cut (`ghp_016C7e2f`) must still be masked.
+   Regression corpus lives in `test/redact-secrets.test.ts` — run it after
+   re-syncing to confirm the patch survived.
+3. **`core/detector-registry.ts`** — per-rule error containment. Upstream runs
+   `resolveInheritance` / `parsePipeline` / `executePipeline` unguarded, so one
+   rule whose DSL throws (e.g. a parse error in its match expression) sinks
+   every detector and turns ALL analysis tools into errors. Wrapped both the
+   registry build and the per-rule `run` in try/catch: a failing rule is
+   skipped with a `warnCore` message. Pinned by
+   `test/dsl-sandbox.test.ts` ("no denial-of-analysis").
+
+## MCP-side security wiring (not vendored — lives in `mcp/`)
+
+The vendored trust-on-first-use module (`core/rule-trust.ts`) is inert without
+a gate installed. `mcp/trust.ts` + `mcp/trust-init.ts` install a fail-closed
+gate at server startup (file-backed approvals in
+`~/.ai-engineer-coach/trust.json`), and the `coach_trust` tool in
+`mcp/tool-defs.ts` is the consent surface (status / approve-by-sha256 /
+revoke). `trust-init` must stay the FIRST import in `mcp/server.ts` — see the
+comment there. End-to-end coverage: `test/security.e2e.test.ts`.

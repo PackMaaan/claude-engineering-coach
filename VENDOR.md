@@ -4,12 +4,16 @@
 
 - Source: https://github.com/microsoft/ai-engineering-coach
 - Upstream commit: `c2eb1e519461f7ddad85155a395e756460b9f9ce`
-- Vendored on: 2026-06-22
+- Vendored on: 2026-08-03
 - What: all of `src/core/**` (excluding `rule-compiler.ts`, `*.test.ts`, `*.bench.ts`)
   plus `src/mcp/formatters.ts` (moved to `core/formatters.ts`, imports patched).
 
-To re-sync, re-run the copy steps in Task 2 of the implementation plan against a
-newer upstream commit, then re-apply the `core/formatters.ts` import patch and rebuild.
+To re-sync, run `scripts/sync-upstream.sh [ref]` (default `upstream/main`). It
+re-copies the vendored subset, re-applies `patches/*.patch`, bumps the pin
+above, rebuilds the bundle, and runs the full test suite. The
+`sync-upstream` GitHub Actions workflow runs the same script weekly and opens
+a PR when upstream has moved. Verified round-trip: syncing at the pinned
+commit reproduces the tree byte-identically.
 
 ## Local patches (must be re-applied after any re-sync)
 

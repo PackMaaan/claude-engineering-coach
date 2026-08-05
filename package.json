@@ -11,7 +11,13 @@
   "scripts": {
     "build": "node esbuild.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "optimizer:setup": "./scripts/optimizer.sh setup",
+    "optimizer:doctor": "./scripts/optimizer.sh doctor",
+    "optimizer:estimate": "./scripts/optimizer.sh estimate",
+    "optimizer:dry-run": "./scripts/optimizer.sh optimize --dry-run --max-metric-calls 20",
+    "optimizer:diff": "./scripts/optimizer.sh diff",
+    "optimizer:test": "./scripts/optimizer.sh test"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",

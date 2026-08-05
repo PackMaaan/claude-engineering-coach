@@ -205,7 +205,7 @@ MCP server) for that session only.
 /mcp
 ```
 
-You should see the **`coach`** server connected with **13 tools**. Then run:
+You should see the **`coach`** server connected with **18 tools**. Then run:
 
 ```text
 /coach:summary
@@ -213,12 +213,20 @@ You should see the **`coach`** server connected with **13 tools**. Then run:
 
 ---
 
-## MCP tools (13)
+## MCP tools (18)
 
-`coach_summary`, `coach_activity`, `coach_credits`, `coach_codeProduction`,
-`coach_flow`, `coach_patterns`, `coach_insights`, `coach_wellbeing`,
-`coach_workflows`, `coach_harnessComparison`, `coach_sessions`,
-`coach_contextHealth`, and `coach_reload` (re-read logs after new sessions).
+**Session analytics** — `coach_summary`, `coach_activity`, `coach_credits`,
+`coach_codeProduction`, `coach_flow`, `coach_patterns`, `coach_insights`,
+`coach_wellbeing`, `coach_workflows`, `coach_harnessComparison`,
+`coach_sessions`, `coach_contextHealth`.
+
+**Harness map** (skill-map) — `coach_map`, `coach_mapIssues`, `coach_skillRoi`,
+`coach_harnessHealth`.
+
+**Security** — `coach_trust` (the rule trust-gate consent surface: status /
+approve-by-sha256 / revoke).
+
+**Lifecycle** — `coach_reload` (re-read logs after new sessions).
 
 When no date range is given, tools default to the **last 90 days**. Pass
 `fromDate` / `toDate` (ISO `YYYY-MM-DD`) to widen or narrow.
@@ -229,19 +237,31 @@ When no date range is given, tools default to the **last 90 days**. Pass
 
 ```
 core/                vendored analytics (parsers, analyzers, 45 rule + 10 metric .md)
-  └─ formatters.ts   pure formatter functions
+  ├─ formatters.ts   pure formatter functions
+  ├─ redact-secrets.ts  hardened redaction — the last boundary before the model
+  └─ rule-trust.ts   trust-on-first-use for rule packs
 mcp/
-  ├─ tool-defs.ts    12 tools (+ 90-day default + secret redaction)
+  ├─ tool-defs.ts    17 tools (+ 90-day default + secret redaction)
   ├─ analyzer-cache.ts  lazy, cached Analyzer over parseAllLogs(findLogsDirs())
-  ├─ server.ts       MCP stdio server (list / call / reload)
+  ├─ trust.ts        fail-closed rule trust gate (coach_trust is its surface)
+  ├─ server.ts       MCP stdio server (list / call / reload) — +coach_reload = 18
   └─ dist/server.mjs committed esbuild bundle (+ rules/ + metrics/ assets)
-commands/            /coach:summary · improve · compare · flow
+commands/            8 commands: summary · improve · compare · flow · map ·
+                     remember · review · impact
+hooks/hooks.json     PreToolUse hook piping Bash through rtk when installed
+skills/              vendored skills (architecture-diagram-creator)
+optimizer/           GEPA prompt optimizer (dev-time only, never loaded at runtime)
 .claude-plugin/      plugin.json + marketplace.json
-.mcp.json            registers the bundled "coach" server
+.mcp.json            registers the bundled "coach" server + agentmemory
 ```
 
 The analytics engine is reused verbatim from upstream (it was already VS Code-free).
 Only the integration layer (`mcp/`) and packaging are new.
+
+A rendered system overview — data flow, processing pipeline, layered
+architecture, deployment — lives in
+[`docs/claude-engineering-coach-architecture.html`](docs/claude-engineering-coach-architecture.html)
+(open it in a browser).
 
 ### Rebuild after changing `mcp/**` or re-vendoring `core/`
 

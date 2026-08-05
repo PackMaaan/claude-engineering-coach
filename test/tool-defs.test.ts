@@ -6,10 +6,11 @@ const EXPECTED = [
   'coach_summary', 'coach_activity', 'coach_credits', 'coach_codeProduction',
   'coach_flow', 'coach_patterns', 'coach_insights', 'coach_wellbeing',
   'coach_workflows', 'coach_harnessComparison', 'coach_sessions', 'coach_contextHealth',
+  'coach_trust',
 ];
 
 describe('tool-defs', () => {
-  it('defines exactly the 12 coach tools with object schemas', () => {
+  it('defines exactly the 13 coach tools with object schemas', () => {
     expect(TOOL_DEFS.map(t => t.name)).toEqual(EXPECTED);
     for (const t of TOOL_DEFS) {
       expect(t.description.length).toBeGreaterThan(0);
@@ -17,17 +18,17 @@ describe('tool-defs', () => {
     }
   });
 
-  it('runTool returns parseable JSON for every tool against an empty analyzer', () => {
+  it('runTool returns parseable JSON for every tool against an empty analyzer', async () => {
     const analyzer = new Analyzer([]);
     for (const name of EXPECTED) {
-      const out = runTool(analyzer, name, {});
+      const out = await runTool(analyzer, name, {});
       expect(() => JSON.parse(out)).not.toThrow();
     }
   });
 
-  it('runTool throws on unknown tool', () => {
+  it('runTool rejects on unknown tool', async () => {
     const analyzer = new Analyzer([]);
-    expect(() => runTool(analyzer, 'coach_nope', {})).toThrow();
+    await expect(runTool(analyzer, 'coach_nope', {})).rejects.toThrow();
   });
 
   it('parseFilter injects a 90-day default fromDate when none given', () => {

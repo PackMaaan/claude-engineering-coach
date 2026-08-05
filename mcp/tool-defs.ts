@@ -1,6 +1,7 @@
 import type { Analyzer } from '../core/analyzer';
 import type { DateFilter } from '../core/types';
 import { redactSecrets } from '../core/redact-secrets';
+import { trustStatus, trustApprove, trustRevoke } from './trust.js';
 import {
   formatSummary, formatActivity, formatCredits, formatCodeProduction,
   formatFlow, formatPatterns, formatInsights, formatWellbeing,
@@ -44,7 +45,7 @@ export function parseFilter(input: Record<string, unknown>, now: Date = new Date
   return f;
 }
 
-type Runner = (analyzer: Analyzer, input: Record<string, unknown>) => unknown;
+type Runner = (analyzer: Analyzer, input: Record<string, unknown>) => unknown | Promise<unknown>;
 
 const RUNNERS: Record<string, { def: ToolDef; run: Runner }> = {
   coach_summary: {
@@ -117,14 +118,42 @@ const RUNNERS: Record<string, { def: ToolDef; run: Runner }> = {
     def: { name: 'coach_contextHealth', description: 'Context management health: compaction, config scores, agentic readiness, instruction quality.', inputSchema: FILTER_SCHEMA },
     run: (a, i) => formatContextHealth(a, parseFilter(i)),
   },
+  coach_trust: {
+    def: {
+      name: 'coach_trust',
+      description:
+        'Review and control which personal rule files (~/.ai-engineer-coach/rules) may execute. ' +
+        'Rule files contain detection DSL and are BLOCKED until approved here. ' +
+        'Action "status" lists approved files and pending (blocked) files with a content preview and sha256. ' +
+        'Action "approve" activates a pending file and requires its path plus the exact sha256 from status -- ' +
+        'only call it after showing the user the pending file and receiving their explicit approval. ' +
+        'Action "revoke" withdraws a previous approval and blocks the file again.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['status', 'approve', 'revoke'], description: 'Defaults to "status"' },
+          path: { type: 'string', description: 'Absolute path of the rule file (approve / revoke)' },
+          sha256: { type: 'string', description: 'Content hash from the status listing (approve only)' },
+        },
+      },
+    },
+    run: (_a, i) => {
+      const action = typeof i.action === 'string' ? i.action : 'status';
+      const p = typeof i.path === 'string' ? i.path : '';
+      const hash = typeof i.sha256 === 'string' ? i.sha256 : '';
+      if (action === 'approve') return trustApprove(p, hash);
+      if (action === 'revoke') return trustRevoke(p);
+      return trustStatus();
+    },
+  },
 };
 
 export const TOOL_DEFS: ToolDef[] = Object.values(RUNNERS).map(r => r.def);
 
 /** Run a tool and return a redacted JSON string. Throws on unknown tool. */
-export function runTool(analyzer: Analyzer, name: string, input: Record<string, unknown>): string {
+export async function runTool(analyzer: Analyzer, name: string, input: Record<string, unknown>): Promise<string> {
   const entry = RUNNERS[name];
   if (!entry) throw new Error(`Unknown tool: ${name}`);
-  const data = entry.run(analyzer, input ?? {});
+  const data = await entry.run(analyzer, input ?? {});
   return redactSecrets(JSON.stringify(data, null, 2));
 }

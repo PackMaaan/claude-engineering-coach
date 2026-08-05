@@ -46,6 +46,19 @@ commit reproduces the tree byte-identically.
    skipped with a `warnCore` message. Pinned by
    `test/dsl-sandbox.test.ts` ("no denial-of-analysis").
 
+## Other vendored assets
+
+### `skills/architecture-diagram-creator/`
+
+- Source: https://github.com/mhattingpete/claude-skills-marketplace
+  (path `visual-documentation-plugin/skills/architecture-diagram-creator/`)
+- Upstream commit: `71429f72e5c298a354e71cfe1d3cb2722b20d4f9`
+- Vendored on: 2026-08-05
+- License: Apache-2.0 (see NOTICE)
+- What: `SKILL.md`, `assets/templates/*.html`, `references/example_architecture.html`,
+  copied verbatim — no local patches. To re-sync, re-copy the directory at a
+  newer upstream commit and bump the pin above.
+
 ## MCP-side security wiring (not vendored — lives in `mcp/`)
 
 The vendored trust-on-first-use module (`core/rule-trust.ts`) is inert without

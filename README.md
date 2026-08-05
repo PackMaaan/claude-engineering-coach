@@ -123,6 +123,16 @@ per command.
 - Setup: `brew install rtk` (or the install script), then `rtk gain` any time
   to see the tokens it saved you.
 
+### Diagrams — [architecture-diagram-creator](https://github.com/mhattingpete/claude-skills-marketplace) (Apache-2.0)
+
+A vendored skill (see `VENDOR.md` for the upstream pin) that generates a
+self-contained HTML architecture page — business context, SVG data-flow and
+pipeline diagrams, system layers, features, deployment — written to
+`[project]-architecture.html`.
+
+- No setup: it ships with the plugin under `skills/`. Ask for "an architecture
+  diagram of this project" and the skill takes over.
+
 ---
 
 ## Install

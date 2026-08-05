@@ -108,6 +108,21 @@ tokens of raw file reads.
   then `gortex init` once — it configures MCP for every agent it detects on
   the machine.
 
+### Token filtering — [rtk](https://github.com/PackMaaan/rtk) (Apache-2.0)
+
+Rust Token Killer (fork of [rtk-ai/rtk](https://github.com/rtk-ai/rtk)): a CLI
+proxy that filters noisy Bash output (git, npm, cargo, pytest, docker, ...)
+before it reaches the model's context window — typically 60–90% fewer tokens
+per command.
+
+- The plugin ships a `PreToolUse` hook (`hooks/hooks.json`) that pipes Bash
+  commands through `rtk hook claude` **when `rtk` is installed** and passes
+  them through untouched otherwise.
+- Already ran `rtk init -g`? The global hook stays authoritative — rtk skips
+  commands that are already rewritten, so the plugin hook is a harmless no-op.
+- Setup: `brew install rtk` (or the install script), then `rtk gain` any time
+  to see the tokens it saved you.
+
 ---
 
 ## Install

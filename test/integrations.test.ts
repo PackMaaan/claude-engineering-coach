@@ -40,6 +40,32 @@ describe('.mcp.json', () => {
   });
 });
 
+describe('hooks/hooks.json', () => {
+  it('parses, and every hook entry is a well-formed command hook', () => {
+    const cfg = JSON.parse(readFileSync(join(root, 'hooks', 'hooks.json'), 'utf8'));
+    const groups = cfg.hooks.PreToolUse;
+    expect(Array.isArray(groups)).toBe(true);
+    for (const group of groups) {
+      expect(typeof group.matcher).toBe('string');
+      for (const hook of group.hooks) {
+        expect(hook.type).toBe('command');
+        expect(typeof hook.command).toBe('string');
+        expect(hook.command.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('the rtk hook passes through when rtk is not installed', () => {
+    const cfg = JSON.parse(readFileSync(join(root, 'hooks', 'hooks.json'), 'utf8'));
+    const rtkHook = cfg.hooks.PreToolUse.flatMap((g: { hooks: { command: string }[] }) => g.hooks)
+      .find((h: { command: string }) => h.command.includes('rtk'));
+    expect(rtkHook).toBeDefined();
+    // fail-open guard: absence of rtk must mean "allow unchanged", never "block Bash"
+    expect(rtkHook.command).toContain('command -v rtk');
+    expect(rtkHook.command).toContain('exit 0');
+  });
+});
+
 describe('commands/', () => {
   it('every command carries frontmatter with a description', () => {
     const files = readdirSync(join(root, 'commands')).filter((f) => f.endsWith('.md'));

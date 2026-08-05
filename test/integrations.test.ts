@@ -77,3 +77,24 @@ describe('commands/', () => {
     }
   });
 });
+
+describe('skills/', () => {
+  it('every vendored skill has SKILL.md frontmatter with name and description', () => {
+    const skills = readdirSync(join(root, 'skills'), { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+    expect(skills).toContain('architecture-diagram-creator');
+    for (const s of skills) {
+      const text = readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8');
+      expect(text.startsWith('---\n'), `${s} frontmatter`).toBe(true);
+      expect(text, `${s} name`).toMatch(/\nname:\s*\S/);
+      expect(text, `${s} description`).toMatch(/\ndescription:\s*\S/);
+    }
+  });
+
+  it('vendored skills are pinned in VENDOR.md', () => {
+    const vendor = readFileSync(join(root, 'VENDOR.md'), 'utf8');
+    expect(vendor).toContain('skills/architecture-diagram-creator/');
+    expect(vendor).toMatch(/71429f72e5c298a354e71cfe1d3cb2722b20d4f9/);
+  });
+});

@@ -80,6 +80,20 @@ hybrid semantic + keyword + knowledge-graph retrieval, so context survives
   context; anything else is a recall query (`memory_smart_search`). The live
   viewer runs at `localhost:3113`.
 
+### Review — [code-review-graph](https://github.com/PackMaaan/code-review-graph) (MIT)
+
+A Tree-sitter structural map of the repo with risk-scored blast-radius
+analysis (fork of
+[tirth8205/code-review-graph](https://github.com/tirth8205/code-review-graph)),
+so review reads the affected slice instead of the whole codebase.
+
+- **`/coach:review`** — incrementally updates the graph, gets
+  `detect-changes --brief` for the current diff, and reviews only the impacted
+  files, callers, and covering tests.
+- Setup: `pip install code-review-graph`, then `code-review-graph build` once
+  per repo. Optionally `code-review-graph install --platform claude-code`
+  registers its MCP server (impact radius, review context, graph queries).
+
 ---
 
 ## Install

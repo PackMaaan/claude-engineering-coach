@@ -29,5 +29,8 @@
     "esbuild": "^0.28.1",
     "typescript": "^6.0.3",
     "vitest": "^4.1.9"
+  },
+  "overrides": {
+    "hono": "^4.12.34"
   }
 }

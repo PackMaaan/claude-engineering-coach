@@ -104,6 +104,10 @@ const BENIGN: Array<[string, string]> = [
   ['semver ranges', 'esbuild ^0.28.1 and typescript ^6.0.3'],
   ['hex color', 'background: #1a2b3c;'],
   ['sql with token_count', 'SELECT id, title FROM Conversation WHERE token_count > 100'],
+  ['json token count', '{"tokens": 1601, "path": ".claude/skills/x/SKILL.md"}'],
+  ['usage token fields', '"usage": {"input_tokens": 45231, "output_tokens": 892}'],
+  ['yaml numeric tokens', 'tokens: 1231'],
+  ['port assignment', 'port: 8080 and timeout: 30000'],
 ];
 
 describe('redactSecrets: provider-prefixed credentials', () => {

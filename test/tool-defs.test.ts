@@ -6,11 +6,20 @@ const EXPECTED = [
   'coach_summary', 'coach_activity', 'coach_credits', 'coach_codeProduction',
   'coach_flow', 'coach_patterns', 'coach_insights', 'coach_wellbeing',
   'coach_workflows', 'coach_harnessComparison', 'coach_sessions', 'coach_contextHealth',
+  'coach_map', 'coach_mapIssues', 'coach_skillRoi', 'coach_harnessHealth',
   'coach_trust',
 ];
 
+/** Map tools need a real directory as workspaceRoot; everything else takes {}. */
+const TOOL_ARGS: Record<string, Record<string, unknown>> = {
+  coach_map: { workspaceRoot: process.cwd() },
+  coach_mapIssues: { workspaceRoot: process.cwd() },
+  coach_skillRoi: { workspaceRoot: process.cwd() },
+  coach_harnessHealth: { workspaceRoot: process.cwd() },
+};
+
 describe('tool-defs', () => {
-  it('defines exactly the 13 coach tools with object schemas', () => {
+  it('defines exactly the 17 coach tools with object schemas', () => {
     expect(TOOL_DEFS.map(t => t.name)).toEqual(EXPECTED);
     for (const t of TOOL_DEFS) {
       expect(t.description.length).toBeGreaterThan(0);
@@ -21,7 +30,7 @@ describe('tool-defs', () => {
   it('runTool returns parseable JSON for every tool against an empty analyzer', async () => {
     const analyzer = new Analyzer([]);
     for (const name of EXPECTED) {
-      const out = await runTool(analyzer, name, {});
+      const out = await runTool(analyzer, name, TOOL_ARGS[name] ?? {});
       expect(() => JSON.parse(out)).not.toThrow();
     }
   });

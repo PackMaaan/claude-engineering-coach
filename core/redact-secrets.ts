@@ -60,6 +60,11 @@ function isPlaceholder(value: string): boolean {
   // Template markers: <your-key>, ${VAR}, {{ token }}, %s, ***
   if (/^[<${{[]|^%[sd]$|^\*+$|^\.+$|^-+$/.test(v)) return true;
   if (/^(?:x+|0+|1+)$/.test(v)) return true;
+  // Pure numbers are metrics, not credentials: "tokens": 1601, port: 8080,
+  // input_tokens: 45231. Numeric credential formats (Telegram bot ids, SSNs,
+  // cards) are handled by their dedicated patterns above. Deliberate
+  // tradeoff: a purely numeric password assignment passes through.
+  if (/^\d+(?:\.\d+)?$/.test(v)) return true;
   return false;
 }
 
@@ -113,9 +118,11 @@ const QUOTED_SECRET_ASSIGNMENT = new RegExp(
   'gi',
 );
 
-/** Bare assignment: DB_PASSWORD=hunter2, api-key: abc123, ?token=abc123. */
+/** Bare assignment: DB_PASSWORD=hunter2, api-key: abc123, ?token=abc123.
+ *  Closing brackets terminate the value ("output_tokens": 892} in JSON);
+ *  machine-generated credentials never contain them. */
 const KEY_VALUE_ASSIGNMENT = new RegExp(
-  `${LB}(${SECRET_IDENT})(["']?\\s*[:=]\\s*)(["']?)([^\\s"'\`;,&]{3,512})\\3`,
+  `${LB}(${SECRET_IDENT})(["']?\\s*[:=]\\s*)(["']?)([^\\s"'\`;,&)}\\]]{3,512})\\3`,
   'gi',
 );
 

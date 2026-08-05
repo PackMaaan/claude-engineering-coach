@@ -18,6 +18,10 @@ Local-only · read-only · zero telemetry.
 
 ## What it does
 
+Two sides of one product: **how you work** and **what your harness is made of**.
+
+### Coaching — how you work
+
 It reads your on-disk AI session logs (e.g. `~/.claude/projects/**/*.jsonl`) and
 turns them into actionable coaching:
 
@@ -26,12 +30,33 @@ turns them into actionable coaching:
 - **`/coach:compare`** — your AI tools side-by-side (sessions, LOC, models, cancel rates)
 - **`/coach:flow`** — deep-work scores, best hours, session continuity
 
+### Harness map — what your setup is made of
+
+Powered by [skill-map](https://github.com/crystian/skill-map) (MIT), integrated
+through its CLI. Coach joins skill-map's **config graph** (every skill, command,
+and agent file with its token weight and issues) with its own **transcript
+analytics** (what you actually invoke) — answering what neither can alone:
+
+- **`/coach:map`** — one dashboard: a graded 0–100 **harness health score**,
+  **skill ROI** (which skills earn their context-window cost, which are dormant
+  **dead weight** — with the token count deleting them reclaims), **unmapped
+  usage** (sessions invoking skills the map no longer has), and skill-map's
+  deterministic issues (trigger collisions, broken references, reserved names).
+
+MCP tools behind it: `coach_map`, `coach_mapIssues`, `coach_skillRoi`,
+`coach_harnessHealth`. The map features light up when the `sm` CLI is present
+(`npm i -g @skill-map/cli`, then `sm init` once per project); without it, every
+map tool answers with setup guidance instead of an error, and all coaching
+features work regardless.
+
 Claude can also call the underlying tools on its own — just ask *"how was my
-coding this week, and what should I improve?"*
+coding this week, and what should I improve?"* or *"which of my skills are dead
+weight?"*
 
 Nothing leaves your machine: the server parses your logs in-process, redacts
 secrets before any output reaches the model, and never writes to your session
-files.
+files. The map side only reads skill-map's persisted scan (a rescan runs only
+when you explicitly ask for `refresh`).
 
 ---
 

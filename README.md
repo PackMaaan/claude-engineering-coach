@@ -133,6 +133,35 @@ pipeline diagrams, system layers, features, deployment — written to
 - No setup: it ships with the plugin under `skills/`. Ask for "an architecture
   diagram of this project" and the skill takes over.
 
+### Prompt optimization — [GEPA](https://gepa-ai.github.io/gepa/) (Apache-2.0)
+
+A **dev-time** tool (`optimizer/`) that evolves this plugin's own command
+prompts against a scored task suite, using GEPA's reflective evolution: the
+evaluator returns *why* an answer was wrong, and a reflection model rewrites
+the instruction to fix it.
+
+It is not part of the plugin runtime — the MCP server never imports it and it
+cannot run in your session. It proposes edits to two Markdown files; you read
+the diff and apply them:
+
+```bash
+npm run optimizer:setup      # venv + pinned gepa==0.1.4
+npm run optimizer:estimate   # worst-case spend, calls no model
+npm run optimizer:dry-run    # whole pipeline offline, $0
+./scripts/optimizer.sh optimize --max-metric-calls 40 --max-cost 2
+./scripts/optimizer.sh diff && ./scripts/optimizer.sh apply --yes
+```
+
+`optimize` writes only into `optimizer/runs/<id>/`; `apply` is a separate
+command gated on an explicit allowlist, a clean git tree, unchanged content
+hashes, and `--yes`, with a backup and `rollback`. Codebase retrieval degrades
+through gortex → code-review-graph → ripgrep → git grep rather than binding to
+the IDE's private `@codebase` index. VS Code tasks and debugger configs are in
+`.vscode/`.
+
+Full rationale, the risk register, and what each control is tested by:
+[`optimizer/README.md`](optimizer/README.md).
+
 ---
 
 ## Install

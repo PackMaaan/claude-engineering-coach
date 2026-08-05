@@ -94,6 +94,20 @@ so review reads the affected slice instead of the whole codebase.
   per repo. Optionally `code-review-graph install --platform claude-code`
   registers its MCP server (impact radius, review context, graph queries).
 
+### Impact — [gortex](https://github.com/zzet/gortex) (Apache-2.0)
+
+A local code-intelligence engine (single Go binary, 250+ tree-sitter grammars,
+zero external dependencies) that indexes repos into a knowledge graph:
+symbol-level call chains, blast radius, and dataflow at a fraction of the
+tokens of raw file reads.
+
+- **`/coach:impact`** — call chains, blast radius, and dataflow for a symbol
+  or file (default: the current diff), via gortex's MCP tools when connected
+  or the CLI otherwise.
+- Setup: `curl -fsSL https://get.gortex.dev | sh`, `gortex track <repo>`,
+  then `gortex init` once — it configures MCP for every agent it detects on
+  the machine.
+
 ---
 
 ## Install

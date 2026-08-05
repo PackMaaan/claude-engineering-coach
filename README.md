@@ -60,6 +60,28 @@ when you explicitly ask for `refresh`).
 
 ---
 
+## Integrations
+
+Each integration follows the same rule as the map features: if the tool is
+installed it lights up, and if it is not, the command answers with setup
+guidance instead of an error. Coaching always works regardless.
+
+### Memory — [agentmemory](https://github.com/rohitg00/agentmemory) (Apache-2.0)
+
+Persistent cross-session memory: what past sessions learned, searchable by
+hybrid semantic + keyword + knowledge-graph retrieval, so context survives
+`/clear` and new sessions.
+
+- `.mcp.json` registers the `agentmemory` MCP server (`npx -y @agentmemory/mcp`).
+  It connects when the local agentmemory service is running (`npm i -g
+  @agentmemory/agentmemory`, then `agentmemory`); without it the server simply
+  shows disconnected and nothing else is affected.
+- **`/coach:remember`** — `save <insight>` persists a decision with project
+  context; anything else is a recall query (`memory_smart_search`). The live
+  viewer runs at `localhost:3113`.
+
+---
+
 ## Install
 
 Requires **Node ≥ 18** (the bundled MCP server runs with `node`). No `npm install`
